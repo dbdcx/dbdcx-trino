@@ -1,0 +1,68 @@
+load("@dbdcx//bazel:defs.bzl", "clippy_test", "dbdcx_browser_test", "dbdcx_rust", "rustfmt_test")
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library", "rust_test")
+
+exports_files([
+    "Cargo.lock",
+    "rustfmt.toml",
+])
+
+DEPS = [
+    "@crates//:base64",
+    "@crates//:chrono",
+    "@crates//:serde",
+    "@crates//:serde_json",
+    "@crates//:url",
+]
+
+dbdcx_rust(
+    name = "trino",
+    srcs = glob(["src/**/*.rs"]),
+    deps = DEPS,
+)
+
+rust_library(
+    name = "trino_native",
+    testonly = True,
+    srcs = glob(["src/**/*.rs"]),
+    deps = DEPS + ["@dbdcx//packages/dbdcx-rust:dbdcx"],
+)
+
+rust_test(
+    name = "query_test",
+    srcs = ["tests/query.rs"],
+    crate_root = "tests/query.rs",
+    data = [":trino"],
+    env = {"TRINO_WASM": "$(rootpath :trino)"},
+    deps = [
+        "@crates//:serde_json",
+        "@dbdcx//packages/dbdcx-rust:dbdcx",
+        "@dbdcx//packages/dbdcx-test-core:dbdcx_test_core",
+        "@dbdcx//packages/dbdcx-test-native:dbdcx_test_native",
+    ],
+)
+
+rust_binary(
+    name = "server",
+    testonly = True,
+    srcs = ["tests/server.rs"],
+    crate_root = "tests/server.rs",
+    deps = ["@crates//:serde_json"],
+)
+
+dbdcx_browser_test(
+    name = "browser_test",
+    srcs = ["tests/browser.mjs"],
+    extension = ":trino",
+    server = ":server",
+)
+
+clippy_test(deps = [
+    ":query_test",
+    ":server",
+    ":trino_native",
+])
+
+rustfmt_test(srcs = glob([
+    "src/**/*.rs",
+    "tests/**/*.rs",
+]))

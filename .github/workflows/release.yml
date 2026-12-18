@@ -1,0 +1,28 @@
+name: Release
+
+# A tag v<version> of dbdcx.yaml on a commit of main publishes the extension with the workflow of the SDK, once Build
+# of the commit passed: its file, built with -c opt, attested by GitHub and attached to the release of the tag as
+# trino-wasm32-wasip1.wasm. That this repository built it, with the workflow of the SDK, checks
+# gh attestation verify <file> --repo <repository> --signer-workflow dbdcx/dbdc-extension-sdk/.github/workflows/extension.yml
+
+on:
+    push:
+        tags:
+            - 'v*'
+
+jobs:
+    release:
+        name: Release
+        permissions:
+            # The release
+            contents: write
+            # The attestation
+            id-token: write
+            attestations: write
+            # The run of Build of the commit, which the release waits for
+            actions: read
+        # The commit of the SDK in MODULE.bazel, update both together
+        uses: dbdcx/dbdc-extension-sdk/.github/workflows/extension.yml@7155f974ea495914a595727515173bcca337013d
+        with:
+            extension: trino
+            release: true

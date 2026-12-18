@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: gateway
+      POSTGRES_PASSWORD: local
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "gateway"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  trino:
+    image: trinodb/trino:484
+    environment:
+      JAVA_TOOL_OPTIONS: -Dhttp-server.process-forwarded=true
+
+  gateway:
+    image: trinodb/trino-gateway:23
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./gateway.yaml:/etc/trino-gateway/config.yaml:ro
+    healthcheck:
+      test: ["CMD", "/usr/lib/trino-gateway/bin/health-check"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  register:
+    image: curlimages/curl:8.17.0
+    depends_on:
+      gateway:
+        condition: service_healthy
+      trino:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if ! curl -fsS http://gateway:8080/api/public/backends | grep -q 'http://trino:8080'; then
+          curl -fsS http://gateway:8080/gateway/backend/modify/add \
+            -H 'Content-Type: application/json' \
+            -d '{"name":"local","proxyTo":"http://trino:8080","active":true,"routingGroup":"adhoc"}'
+        fi
+        curl -fsS --retry 60 --retry-all-errors --retry-delay 2 \
+          -H 'X-Trino-User: local' http://gateway:8080/v1/info
+
+  cors:
+    image: caddy:2.11.9-alpine
+    depends_on:
+      register:
+        condition: service_completed_successfully
+    environment:
+      BIND: 0.0.0.0
+      GATEWAY: gateway:8080
+    ports:
+      - "127.0.0.1:18083:18083"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro

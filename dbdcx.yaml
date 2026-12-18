@@ -1,0 +1,39 @@
+name: trino
+title: Trino
+description: Query Trino through an HTTP gateway and return Arrow batches.
+version: 0.1.0
+logo:
+  light_theme: logo.svg
+  dark_theme: logo-dark.svg
+
+functions:
+  - name: trino
+    kind: table
+    description: >
+      Run one query with a read-only Trino identity. Use a gateway origin without a path.
+      The optional bearer token requires HTTPS and may appear in host plans or logs.
+    parameters:
+      - name: sql
+        type: varchar
+      - name: gateway_url
+        type: varchar
+      - name: user
+        type: varchar
+        optional: true
+      - name: catalog
+        type: varchar
+        optional: true
+      - name: schema
+        type: varchar
+        optional: true
+      - name: token
+        type: varchar
+        optional: true
+
+examples:
+  - title: Count nations
+    description: Query the TPC-H sample catalog through the local test gateway.
+    function: trino
+    statements:
+      - |
+        SELECT * FROM trino('SELECT count(*) AS nations FROM tpch.tiny.nation', 'http://127.0.0.1:18083')

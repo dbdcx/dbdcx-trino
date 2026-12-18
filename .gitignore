@@ -1,0 +1,7 @@
+/bazel-*
+.bazelrc.user
+# rust-analyzer flycheck of editors
+/target
+
+.env
+.env.*

@@ -1,0 +1,33 @@
+{
+	admin off
+	persist_config off
+}
+
+http://127.0.0.1:18083 {
+	bind {$BIND:127.0.0.1}
+
+	@statement {
+		path /v1/statement /v1/statement/*
+		header Origin http://127.0.0.1:18082
+		method OPTIONS POST GET DELETE
+	}
+	handle @statement {
+		header {
+			Access-Control-Allow-Origin http://127.0.0.1:18082
+			Access-Control-Allow-Methods "POST, GET, DELETE"
+			Access-Control-Allow-Headers "X-Trino-User, X-Trino-Source, X-Trino-Catalog, X-Trino-Schema, X-Trino-Client-Capabilities"
+			Access-Control-Expose-Headers "X-Trino-Set-Catalog, X-Trino-Set-Schema"
+			+Vary Origin
+		}
+		@preflight method OPTIONS
+		respond @preflight 204
+
+		# Gateway builds Trino's forwarded headers from the original Host.
+		reverse_proxy {$GATEWAY:127.0.0.1:18080} {
+			header_up -X-Forwarded-*
+			header_up -Forwarded
+			header_up -Cookie
+		}
+	}
+	respond 403
+}
