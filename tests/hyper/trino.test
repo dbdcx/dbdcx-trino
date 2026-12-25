@@ -1,0 +1,13 @@
+query tsv NN
+SELECT id, country FROM trino('SELECT id, country FROM customers', '${server}', 'tester', 'tpch', 'tiny')
+----
+1	Austria
+2	NULL
+
+# The columns are known without rows
+query tsv NN
+SELECT id, country FROM trino('SELECT id, country FROM customers WHERE false', '${server}', 'tester', 'tpch', 'tiny')
+----
+
+statement error 42P13 user
+SELECT * FROM trino('SELECT unknown', '${server}', 'tester', 'tpch', 'tiny')
