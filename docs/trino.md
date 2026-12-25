@@ -84,6 +84,7 @@ Cast unsupported types such as time with time zone to text and serialize nested 
 Run `bazel test //...` for the native Wasm tests, browser tests, Clippy and rustfmt. The SDK
 starts a [loopback fixture](../tests/server.rs) for the [browser suite](../tests/browser.mjs).
 It checks planning, multiple pages and empty results without a Trino installation or credentials.
+The [Hyper tests](../tests/hyper.mjs) query the same fixture with SQL in Hyper, with the hyperdb-wasm of the SDK.
 
 ### Browser tests on macOS
 
