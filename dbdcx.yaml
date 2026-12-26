@@ -1,7 +1,7 @@
 name: trino
 title: Trino
 description: Query Trino through an HTTP gateway and return Arrow batches.
-version: 0.1.0
+version: 0.1.1
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
