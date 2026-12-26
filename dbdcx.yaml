@@ -16,20 +16,28 @@ functions:
     parameters:
       - name: sql
         type: varchar
+        description: The query, one that can be inside a subquery.
       - name: gateway_url
         type: varchar
+        description: >
+          The origin of the gateway, without a path, e.g. https://trino.example.com. HTTP is only allowed for
+          localhost and loopback addresses.
       - name: user
         type: varchar
         optional: true
+        description: The user of Trino, X-Trino-User. Without it, dbdcx.
       - name: catalog
         type: varchar
         optional: true
+        description: The default catalog of the session, e.g. tpch.
       - name: schema
         type: varchar
         optional: true
+        description: The default schema of the session, e.g. tiny.
       - name: token
         type: varchar
         optional: true
+        description: A bearer token, which needs HTTPS. Hosts may show it.
 
 examples:
   - title: Count nations
