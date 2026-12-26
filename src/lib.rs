@@ -56,16 +56,15 @@ impl Function for Trino {
         Ok(description)
     }
 
-    async fn run(metadata: &Metadata, scheduler: &mut RunContext) -> Result<(), Error> {
+    async fn run(metadata: &Metadata, cx: &mut RunContext) -> Result<(), Error> {
         // Each nextUri depends on the previous page. Keep the cursor in one worker.
-        scheduler
-            .yield_work(
-                Work::new(execute)
-                    .constant_state(metadata.bytes().to_vec())
-                    .produces_output()
-                    .max_workers(1),
-            )
-            .await?;
+        cx.yield_work(
+            Work::new(execute)
+                .constant_state(metadata.bytes().to_vec())
+                .produces_output()
+                .max_workers(1),
+        )
+        .await?;
         Ok(())
     }
 }
