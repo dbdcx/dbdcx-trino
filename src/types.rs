@@ -239,7 +239,7 @@ impl Batch {
         let options = RecordBatchOptions::new().with_row_count(Some(self.rows));
         let batch = RecordBatch::try_new_with_options(Arc::clone(&self.schema), arrays, &options)
             .map_err(|e| Error::new(e.to_string()))?;
-        worker.emit_rows(&batch).await?;
+        worker.yield_rows(&batch).await?;
         worker.progress(self.rows as u64);
         self.rows = 0;
         self.bytes = 0;
