@@ -8,8 +8,7 @@ use dbdcx::Error;
 use dbdcx::arrow_buffer::Buffer;
 use dbdcx::arrow_ipc::reader::StreamReader;
 use dbdcx::functions::{
-    Description, FederationDescription, Function, HostContext, Metadata, QualifiedName, RunContext, TableWork, Unit,
-    Worker,
+    Description, FederationDescription, Function, HostContext, Metadata, QualifiedName, RunContext, Unit, Work, Worker,
 };
 
 pub struct Trino;
@@ -61,7 +60,7 @@ impl Function for Trino {
         // Each nextUri depends on the previous page. Keep the cursor in one worker.
         scheduler
             .yield_work(
-                TableWork::new(execute)
+                Work::new(execute)
                     .constant_state(metadata.bytes().to_vec())
                     .produces_output()
                     .max_workers(1),
